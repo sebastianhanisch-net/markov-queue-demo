@@ -246,7 +246,7 @@ st.markdown(
 | **Eine Klasse von Lkw** | Mit Prioritätsklassen wird der Zustand zweidimensional (Zahl je Klasse), die Kette wird zum Gitter. | **[Prioritätsklassen](https://sebastianhanisch-priority-queue-demo.streamlit.app/)** |
 | **Konstante Raten** | Bei zeitabhängigen Raten gibt es kein Gleichgewicht; p(t) folgt dann einer Differentialgleichung mit zeitabhängigem Generator. | **[Zeitvariable Ankünfte](https://sebastianhanisch-time-varying-arrivals-demo.streamlit.app/)** |
 | **Der Zustandsraum ist klein genug zum Lösen** | Die erste Passage lässt sich hier auch bei vielen Spuren exakt rechnen; bei Modellen mit sehr großem Zustandsraum ohne solche Struktur bleibt Simulation, mit Tricks. | **[Seltene Ereignisse (Splitting)](https://sebastianhanisch-splitting-demo.streamlit.app/)** |
-| **Abgeschnittene Kette** | Die M/M/1-Kette hat unendlich viele Zustände; hier wird sie bei 400 abgeschnitten, der Fehler fällt wie ρ⁴⁰⁰. | kein Folgestück |
+| **Abgeschnittene Kette** | Die M/M/1-Kette hat unendlich viele Zustände; hier wird sie bei 400 abgeschnitten. Jenseits davon läge im Gleichgewicht nur der Anteil ρ⁴⁰⁰; eine Fehlerschranke für die Einschwingzeit ist das nicht. | kein Folgestück |
 """
 )
 st.caption(
@@ -266,7 +266,7 @@ with st.expander("📐 Mathematische Formulierung"):
 **Gleichgewicht.** $\pi Q = 0$, $\sum_n \pi_n = 1$. Geburts-Sterbe-Kette: $\pi_n = \pi_0 \prod_{j=1}^{n} a/\mu_j$ (Gleichgewicht von Zufluss und Abfluss zwischen $n$ und $n+1$: $\pi_n a = \pi_{n+1}\mu_{n+1}$).
 Kennzahlen: $L = \sum n\pi_n$, $L_q = \sum (n - c)^+\pi_n$, Verlust $\pi_K$, Durchsatz $a(1 - \pi_K)$, $W = L/(a(1 - \pi_K))$ (Little).
 
-**Potenzmethode.** Uniformisierung: $P = I + Q/\Lambda$ mit $\Lambda \ge \max_n |q_{n,n}|$ ist eine stochastische Matrix mit demselben Gleichgewicht; $x_{t+1} = x_t P$ konvergiert gegen $\pi$, die Schrittzahl wächst wie $(1 - \rho)^{-2}$.
+**Potenzmethode.** Uniformisierung: $P = I + Q/\Lambda$ mit $\Lambda \ge \max_n |q_{n,n}|$ ist eine stochastische Matrix mit demselben Gleichgewicht; $x_{m+1} = x_m P$ (Schritt $m$) konvergiert gegen $\pi$, die Schrittzahl wächst wie $(1 - \rho)^{-2}$.
 
 **Einschwingen.** $p(t) = p(0)\,e^{Qt}$ (zeitstetig, exakt); Einschwingzeit = erstes $t$ mit $E[N(t)] \ge 0.95\,E[N(\infty)]$. Faustformel: $1/(1 - \sqrt\rho)^2$.
 

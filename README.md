@@ -63,7 +63,7 @@ Die Ergebniszahlen der Tabelle sind durch Tests belegt (`tests/`). Zeiten in Abf
 - **Eine Klasse.** Mit Prioritäten wird der Zustand ein Gitter (Stück 11).
 - **Konstante Raten.** Bei zeitabhängiger Ankunftsrate gibt es kein Gleichgewicht (Stück 6).
 - **Zustandsraum klein genug zum Lösen.** Die erste Passage wird bis 20 Spuren (Reglerbereich) exakt gerechnet; bei großen Werten ist direkte Simulation unpraktisch, wie man seltene Ereignisse trotzdem simuliert, zeigt Stück 9.
-- **Abgeschnittene Kette.** Die M/M/1-Kette hat unendlich viele Zustände und wird bei 400 abgeschnitten (Fehler ρ⁴⁰⁰); die Einschwingzeiten gelten für diese abgeschnittene Kette.
+- **Abgeschnittene Kette.** Die M/M/1-Kette hat unendlich viele Zustände und wird bei 400 abgeschnitten; die Einschwingzeiten gelten für diese abgeschnittene Kette. Jenseits der Grenze läge im Gleichgewicht nur der Anteil ρ⁴⁰⁰, eine Fehlerschranke für die Einschwingzeit ist das nicht.
 - Die Simulation der ersten Passage läuft nur für gerade Spurzahlen bis 10 (und nur, wo die Zeit unter 250 Abfertigungsdauern liegt), damit die App schnell bleibt.
 
 ## Verwandte Demos im Portfolio
