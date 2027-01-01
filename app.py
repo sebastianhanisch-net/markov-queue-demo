@@ -170,7 +170,7 @@ st.markdown(
 )
 st.info(
     f"Die Potenzmethode braucht für diese Kette {C.fmt_int(needed)} Schritte bis zum Abstand {C.POWER_TOL:g}; bei großer Last werden es sehr viele (bei einer Spur und 300 Plätzen 219 / 2.076 / 9.296 / 38.587 Schritte "
-    "für Last 50 / 80 / 90 / 95 %). Die Simulation ist die ungenaueste, aber die einzige, die ohne die Kette auskommt."
+    "für Last 50 / 80 / 90 / 95 %). Die Simulation behält Zufallsrauschen, während die Potenzmethode mit genug Schritten sehr genau wird; dafür braucht die Simulation weder Matrix noch Gleichungssystem."
 )
 
 st.markdown("---")
@@ -183,7 +183,7 @@ with st.spinner("Berechne die Einschwingkurve über die Matrixexponentialfunktio
 steady = (relax_pct / 100) / (1 - relax_pct / 100)
 st.markdown(
     "Die Kette beginnt **leer**; die mittlere Zahl im System steigt dem Gleichgewichtswert entgegen. Wie lange das dauert, ist die **Einschwingzeit**, und sie berechnet sich exakt aus der Kette "
-    "(p(t) = p(0)·e^{Qt}), ohne Simulation. Genau diese Zeit müsste ein Simulationslauf als Warm-up verwerfen (Stück 2)."
+    "(p(t) = p(0)·e^{Qt}), ohne Simulation. Diese Zeit (95-%-Schwelle) ist ein Maß dafür, wie viel Warm-up ein Simulationslauf verwerfen sollte (Stück 2)."
 )
 st.plotly_chart(build_transient_chart(relax_pct / 100, times, means, steady, t95), width="stretch", key=f"trans_{relax_pct}")
 rows = []
@@ -204,7 +204,7 @@ with st.spinner("Löse das Erste-Passage-System …"):
     exact_hit, sim_cs, sim_hit = _hitting(hit_a, seed)
 st.markdown(
     "Die **mittlere Zeit bis zum ersten Erreichen** eines Zustands ergibt sich aus den Gleichungen der ersten Schritte (ein lineares System über die übrigen Zustände, das sich Stufe für Stufe lösen lässt): aus dem leeren Gate bis zum **ersten Verlust**, also bis eine Ankunft auf lauter belegte Spuren trifft (nicht schon bis zum ersten Mal alle c Spuren belegt sind: von dort fällt das System oft wieder auf c − 1 zurück, bevor der nächste Lkw kommt). "
-    "Solange die Zeit unter 250 Abfertigungsdauern bleibt (gerade Spurzahlen bis zehn), lässt sich das auch simulieren (Punkte, 1000 Läufe); darüber hinaus nicht mehr: das ist das Problem der seltenen Ereignisse aus Stück 9."
+    "Die App simuliert zusätzlich gerade Spurzahlen bis zehn, solange die Zeit unter 250 Abfertigungsdauern liegt (Punkte, 1000 Läufe); bei sehr viel längeren Zeiten wird direkte Simulation unpraktisch: das ist das Problem der seltenen Ereignisse aus Stück 9."
 )
 st.plotly_chart(build_hitting_chart(hit_a, list(C.HIT_C_RANGE), exact_hit, sim_cs, sim_hit), width="stretch", key=f"hit_{hit_a}_{seed}")
 rows = []
@@ -215,7 +215,7 @@ st.markdown("| Spuren | Zeit bis zum ersten Verlust (Abfertigungsdauern) | in Ze
 e5, e20 = exact_hit[C.HIT_C_RANGE.index(5)], exact_hit[C.HIT_C_RANGE.index(20)]
 st.info(
     f"Bei Angebot {hit_a:g} dauert es mit 5 Spuren im Mittel {e5:.1f} Abfertigungsdauern bis zum ersten Verlust, mit 20 Spuren {C.fmt_sci(e20)} ({_time_text(e20)}). Die Kette liefert diese Zahl exakt; "
-    "eine Simulation würde sie nie erleben."
+    "bei großen Werten wäre direkte Simulation unpraktisch."
 )
 
 st.markdown("---")
@@ -224,7 +224,7 @@ phase_pct = st.select_slider("Auslastung der M/E_k/1-Kette", options=C.PHASE_RHO
 with st.spinner("Löse die Phasen-Ketten …"):
     phases = _phases(phase_pct / 100)
 st.markdown(
-    "Eine **Erlang-k-Dauer** ist die Summe von k exponentiellen Phasen. Merkt man sich zusätzlich die **Phase** des laufenden Auftrags, wird auch M/E_k/1 zur Markov-Kette, und sie liefert **genau** die Wartezeit der "
+    "Eine **Erlang-k-Dauer** ist die Summe von k exponentiellen Phasen. Merkt man sich zusätzlich die **Phase** des laufenden Auftrags, wird auch M/E_k/1 zur Markov-Kette, und sie liefert (bis auf das Abschneiden bei 300 Aufträgen) **genau** die Wartezeit der "
     "Pollaczek-Khinchine-Formel für cs² = 1/k (Stück 10). Der Preis: der Zustandsraum wächst mit k."
 )
 st.plotly_chart(build_phases_chart(phase_pct / 100, [p[0] for p in phases], [p[1] for p in phases], [p[3] for p in phases]), width="stretch", key=f"phases_{phase_pct}")
@@ -232,7 +232,7 @@ st.markdown("| Phasen k | cs² = 1/k | Wartezeit (Kette) | Pollaczek-Khinchine |
     f"| {kk} | {1 / kk:g} | {w:.4f} | {pk:.4f} | {C.fmt_int(n)} |" for kk, w, n, pk in phases))
 st.info(
     f"Bei Auslastung {phase_pct} % stimmt die Kette mit der Formel überein (k = 4: {phases[2][1]:.4f} gegen {phases[2][3]:.4f}); der Zustandsraum wächst von {C.fmt_int(phases[0][2])} (k = 1) auf {C.fmt_int(phases[3][2])} (k = 10) Zustände. "
-    "Für beliebige Verteilungen reicht das nicht mehr; dafür gibt es die Formeln aus Stück 10."
+    "Beliebige Verteilungen lassen sich so nur annähern; für sie gibt es die Formeln aus Stück 10."
 )
 
 st.markdown("---")
@@ -245,7 +245,7 @@ st.markdown(
 | **Ein Gate** | In Netzen ist der Zustand der Vektor aller Schlangenlängen; der Zustandsraum wächst mit jeder Station, und es gibt Formeln mit Produktform. | **[Jackson-Netze](https://sebastianhanisch-jackson-network-demo.streamlit.app/)** |
 | **Eine Klasse von Lkw** | Mit Prioritätsklassen wird der Zustand zweidimensional (Zahl je Klasse), die Kette wird zum Gitter. | **[Prioritätsklassen](https://sebastianhanisch-priority-queue-demo.streamlit.app/)** |
 | **Konstante Raten** | Bei zeitabhängigen Raten gibt es kein Gleichgewicht; p(t) folgt dann einer Differentialgleichung mit zeitabhängigem Generator. | **[Zeitvariable Ankünfte](https://sebastianhanisch-time-varying-arrivals-demo.streamlit.app/)** |
-| **Der Zustandsraum ist klein genug zum Lösen** | Große oder sehr seltene Zustände lassen sich nicht mehr exakt rechnen (hier ab etwa 20 Spuren für die erste Passage); dann bleibt nur Simulation, mit Tricks. | **[Seltene Ereignisse (Splitting)](https://sebastianhanisch-splitting-demo.streamlit.app/)** |
+| **Der Zustandsraum ist klein genug zum Lösen** | Die erste Passage lässt sich hier auch bei vielen Spuren exakt rechnen; bei Modellen mit sehr großem Zustandsraum ohne solche Struktur bleibt Simulation, mit Tricks. | **[Seltene Ereignisse (Splitting)](https://sebastianhanisch-splitting-demo.streamlit.app/)** |
 | **Abgeschnittene Kette** | Die M/M/1-Kette hat unendlich viele Zustände; hier wird sie bei 400 abgeschnitten, der Fehler fällt wie ρ⁴⁰⁰. | kein Folgestück |
 """
 )

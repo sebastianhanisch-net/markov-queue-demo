@@ -29,11 +29,11 @@ Wie wird aus einem Gate eine lösbare Kette, auf welchen Wegen kommt man zum Gle
 - **Phasen:** M/E_k/1 als Kette mit Zustand (n, Phase des laufenden Auftrags), Phasenrate k; die Wartezeit nach Little ist die der Pollaczek-Khinchine-Formel (Stück 10) für cs² = 1/k.
 - **Gegenproben:** (1) Generator, Gleichgewicht und Erste-Passage-Zeiten von Hand (c = 1, 2, 3); (2) direkte Lösung gegen geschlossene Form und πQ = 0 auf 10⁻¹² genau; (3) Potenzmethode konvergiert monoton gegen die direkte Lösung;
   (4) Einschwingen gegen eine **unabhängige Runge-Kutta-Integration** von dp/dt = pQ; (5) Erste Passage gegen **exakte Bruchrechnung** (Python `Fraction`, Gauß-Verfahren) und gegen ein **unabhängig simuliertes Verlustsystem** (Lkw für Lkw, ohne Markov-Kette); (6) die Gillespie-Einheit von Hand mit
-  skriptgesteuertem Zufall; (7) M/E_k/1-Kette gegen Pollaczek-Khinchine auf 10⁻⁶; (8) K = c gegen Erlang B (Stück 8).
+  skriptgesteuertem Zufall; (7) M/E_k/1-Kette gegen Pollaczek-Khinchine auf 10⁻⁶ bei Last 50 und 80 % (bei 95 % wirkt das Abschneiden bei 300 Aufträgen); (8) K = c gegen Erlang B (Stück 8).
 
 ## Befunde (gemessen, keine Behauptungen)
 
-Alle Zahlen stehen in `tests/test_claims.py`. Zeiten in Abfertigungsdauern, wo nicht Minuten dasteht (3 min Mittel).
+Die Ergebniszahlen der Tabelle sind durch Tests belegt (`tests/`). Zeiten in Abfertigungsdauern, wo nicht Minuten dasteht (3 min Mittel).
 
 | Frage | Befund |
 |---|---|
@@ -48,13 +48,13 @@ Alle Zahlen stehen in `tests/test_claims.py`. Zeiten in Abfertigungsdauern, wo n
 
 ## Befunde und Korrekturen gegenüber der Vorab-Messreihe
 
-- **Die Erste-Passage-Rechnung war zunächst falsch, ohne dass es auffiel.** Die erste Fassung löste das lineare System dicht. Bei der Voreinstellung (Angebot 3) war das richtig, bei Angebot 1 und 2 nicht: Bei Angebot 1 und
+- **Die Erste-Passage-Rechnung war zunächst falsch, ohne dass es auffiel.** Die erste Fassung löste das lineare System dicht. Bei der Voreinstellung (Angebot 3) war das praktisch richtig, bei Angebot 1 stark falsch, bei Angebot 2 leicht ungenau: Bei Angebot 1 und
   20 Spuren kam sogar eine negative Zeit heraus. Aufgefallen ist es beim Nachrechnen der README-Zahlen für alle Angebote. Die App löst jetzt Stufe für Stufe; ein Test vergleicht alle Kombinationen aus 2 bis 20 Spuren und Angebot 1 bis 5 mit exakter Bruchrechnung.
 - **„Zeit bis zum ersten Verlust“ war die Zeit bis zum ersten Mal alle Spuren belegt.** Die Gleichungen endeten im Zustand c, und die Simulation hörte dort auf, obwohl ein Verlust erst eintritt, wenn danach ein Lkw ankommt:
   von c kann das System auf c − 1 zurückfallen, bevor der nächste Lkw kommt. Weil Formel, Simulation und der Bruchrechnungs-Test dieselbe Definition benutzten, stimmten alle überein. Aufgefallen ist es beim Nachrechnen mit einem
   unabhängigen Verlustsystem (Poisson-Ankünfte, einzelne Abfertigungen, Erlang-B-Regel). Korrigiert: Angebot 3 mit 5 / 8 / 10 / 15 / 20 Spuren 7.0 / 69.6 / 604.3 / 766 487 / 5.5·10⁹ statt 4.0 / 28.7 / 192.9 / 156 329 / 8.3·10⁸ (das
   1.8- bis 6.6-Fache); Angebot 1, 2 Spuren: 8 statt 3.
-- **Die Einschwingzeit ist keine Zufallsgröße.** Stück 2 schätzt das Warm-up aus Läufen; hier ergibt es sich exakt aus der Kette, und der exakte Wert liegt bei Last 50 bis 95 % um 9 bis 28 % über der Faustformel 1/(1 − √ρ)².
+- **Die Einschwingzeit ist keine Zufallsgröße.** Stück 2 schätzt das Warm-up aus Läufen; hier ergibt sich die Einschwingzeit (95-%-Schwelle) exakt aus der Kette, als Maß dafür, wie viel zu verwerfen wäre, und der exakte Wert liegt bei Last 50 bis 95 % um 9 bis 28 % über der Faustformel 1/(1 − √ρ)².
 
 ## Ehrliche Grenzen
 
@@ -62,7 +62,7 @@ Alle Zahlen stehen in `tests/test_claims.py`. Zeiten in Abfertigungsdauern, wo n
 - **Ein Gate.** Netze haben als Zustand den Vektor aller Schlangenlängen ([Jackson-Netze](https://github.com/sebastian-hanisch/jackson-network-demo)).
 - **Eine Klasse.** Mit Prioritäten wird der Zustand ein Gitter (Stück 11).
 - **Konstante Raten.** Bei zeitabhängiger Ankunftsrate gibt es kein Gleichgewicht (Stück 6).
-- **Zustandsraum klein genug zum Lösen.** Die erste Passage lässt sich bis 20 Spuren exakt rechnen, aber nicht simulieren; wie man seltene Ereignisse trotzdem simuliert, zeigt Stück 9.
+- **Zustandsraum klein genug zum Lösen.** Die erste Passage wird bis 20 Spuren (Reglerbereich) exakt gerechnet; bei großen Werten ist direkte Simulation unpraktisch, wie man seltene Ereignisse trotzdem simuliert, zeigt Stück 9.
 - **Abgeschnittene Kette.** Die M/M/1-Kette hat unendlich viele Zustände und wird bei 400 abgeschnitten (Fehler ρ⁴⁰⁰); die Einschwingzeiten gelten für diese abgeschnittene Kette.
 - Die Simulation der ersten Passage läuft nur für gerade Spurzahlen bis 10 (und nur, wo die Zeit unter 250 Abfertigungsdauern liegt), damit die App schnell bleibt.
 
@@ -90,9 +90,9 @@ Jede dieser Annahmen hebt ein Folgestück der Linie auf:
 
 ## Tests
 
-135 Tests, rund zwei Minuten: Generator, Gleichgewicht, Kennzahlen und Erste-Passage-Zeiten von Hand, direkte Lösung gegen geschlossene Form, Gleichgewichtsgleichungen und Little, Erlang B als Sonderfall, Potenzmethode, Einschwingen
+135 Tests: Generator, Gleichgewicht, Kennzahlen und Erste-Passage-Zeiten von Hand, direkte Lösung gegen geschlossene Form, Gleichgewichtsgleichungen und Little, Erlang B als Sonderfall, Potenzmethode, Einschwingen
 gegen Runge-Kutta, Erste Passage gegen Bruchrechnung, das dichte System und ein unabhängiges Verlustsystem (`test_oracle_first_loss.py`), Phasen-Kette gegen Pollaczek-Khinchine, Gillespie-Einheiten mit skriptgesteuertem Zufall, Simulation gegen die Kette, Presets und Permalink, Diagramme
-(gesperrte Achsen), AppTest-Rauchtests mit festem Würfel-Seed, der Smoke-Test der Portfolio-Vorlage, ein Quelltext-Test gegen Satz-Komma-Fehler und `test_claims.py` für jede Zahl dieser README.
+(gesperrte Achsen), AppTest-Rauchtests mit festem Würfel-Seed, der Smoke-Test der Portfolio-Vorlage, ein Quelltext-Test gegen Satz-Komma-Fehler und `test_claims.py` für die Ergebniszahlen dieser README.
 
 ## Dateistruktur
 

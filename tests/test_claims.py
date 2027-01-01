@@ -1,4 +1,4 @@
-"""JEDE Zahl aus README und App-Texten wird hier nachgerechnet. Zeiten in Abfertigungsdauern, wo nicht Minuten (3 min Mittel) dasteht."""
+"""Die Ergebniszahlen aus README und App-Texten werden hier nachgerechnet. Zeiten in Abfertigungsdauern, wo nicht Minuten (3 min Mittel) dasteht."""
 
 import numpy as np
 import pytest
